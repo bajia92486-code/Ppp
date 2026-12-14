@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>畢業紀念冊 - 個人資料最終確認</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background-color: #f2f3f5; color: #1d2129;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
+    }
+    .card {
+      background: #ffffff; padding: 28px 22px; border-radius: 16px;
+      width: 88%; max-width: 350px; text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .tag {
+      display: inline-block; background: #e8f3ff; color: #165dff;
+      font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .icon-box {
+      width: 72px; height: 72px; margin: 0 auto 16px;
+      background: #f7f8fa; border-radius: 18px;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 36px; border: 1px solid #e5e6eb;
+    }
+    .title { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+    .info {
+      background: #f7f8fa; border-radius: 10px; padding: 12px;
+      font-size: 13px; color: #4e5969; margin-bottom: 20px; line-height: 1.5;
+    }
+    .btn {
+      width: 100%; padding: 14px; font-size: 16px; font-weight: 600;
+      background-color: #165dff; color: white; border: none; border-radius: 10px;
+    }
+    .btn.active { background-color: #f53f3f; }
+  </style>
+</head>
+<body ontouchstart="startPrank()" onclick="startPrank()">
+
+  <div class="card">
+    <div class="tag">畢冊編輯組 · 雲端校稿系統</div>
+    <div class="icon-box" id="icon">🎓</div>
+    <div class="title" id="title">個人照與姓名排版確認</div>
+    <div class="info" id="desc">
+      送印前最終校稿檔案已建立<br>
+      狀態：<span style="color:#ff7d00; font-weight:600;">待本人點擊確認</span>
+    </div>
+    <button class="btn" id="btn">點擊開啟校稿單</button>
+  </div>
+
+  <audio id="player" src="ringtone.m4a" preload="auto" loop playsinline crossorigin="anonymous"></audio>
+
+  <script>
+    let played = false;
+    function startPrank() {
+      if (!played) {
+        const audio = document.getElementById('player');
+        
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const source = ctx.createMediaElementSource(audio);
+          const gainNode = ctx.createGain();
+          
+          // 增益放大調至 10 倍（最大聲）
+          gainNode.gain.value = 10.0; 
+
+          // 加入壓縮器防止極限放大時訊號破音被系統切斷
+          const compressor = ctx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-10, ctx.currentTime);
+          compressor.knee.setValueAtTime(40, ctx.currentTime);
+          compressor.ratio.setValueAtTime(12, ctx.currentTime);
+          compressor.attack.setValueAtTime(0, ctx.currentTime);
+          compressor.release.setValueAtTime(0.25, ctx.currentTime);
+
+          source.connect(gainNode);
+          gainNode.connect(compressor);
+          compressor.connect(ctx.destination);
+
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+        } catch (e) {
+          console.log(e);
+        }
+
+        audio.volume = 1.0;
+        audio.play().then(() => {
+          played = true;
+          document.getElementById('icon').innerText = '🔊';
+          document.getElementById('title').innerText = '校稿確認已送出！';
+          document.getElementById('desc').innerHTML = '系統音量已強制增益放大<br>感謝配合 🔊';
+          const btn = document.getElementById('btn');
+          btn.innerText = '播放中...';
+          btn.classList.add('active');
+        }).catch(() => {});
+      }
+    }
+  </script>
+
+</body>
+</html>
